@@ -1,0 +1,8 @@
+/vendor/
+/public/
+/var/
+/composer.lock
+/Build/Test/.phpunit.cache
+.phpunit.result.cache
+.playwright-mcp/
+.DS_Store

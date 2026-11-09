@@ -13,14 +13,40 @@
         "php": "^8.1",
         "typo3/cms-core": "^12.4 || ^13.0"
     },
+    "require-dev": {
+        "phpunit/phpunit": "^10.5 || ^11.4",
+        "typo3/cms-backend": "^12.4 || ^13.0",
+        "typo3/cms-frontend": "^12.4 || ^13.0",
+        "typo3/testing-framework": "^8.2 || ^9.0"
+    },
     "autoload": {
         "psr-4": {
             "Dkd\\DkdContentSignals\\": "Classes/"
         }
     },
+    "autoload-dev": {
+        "psr-4": {
+            "Dkd\\DkdContentSignals\\Tests\\": "Tests/"
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "typo3/class-alias-loader": true,
+            "typo3/cms-composer-installers": true
+        },
+        "sort-packages": true
+    },
     "extra": {
         "typo3/cms": {
             "extension-key": "dkd_content_signals"
         }
+    },
+    "scripts": {
+        "tests:unit": "phpunit -c Build/Test/UnitTests.xml",
+        "tests:functional": "phpunit -c Build/Test/FunctionalTests.xml"
+    },
+    "scripts-descriptions": {
+        "tests:unit": "Runs the unit tests",
+        "tests:functional": "Runs the functional tests (SQLite by default, see Build/Test/FunctionalTests.xml)"
     }
 }
