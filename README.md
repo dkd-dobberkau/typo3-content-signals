@@ -145,7 +145,7 @@ Getestet wird:
 
 ## Anforderungen
 
-- TYPO3 12.4+ oder 13.x
+- TYPO3 12.4, 13.4 oder 14.3
 - PHP 8.1+
 
 ## Lizenz
