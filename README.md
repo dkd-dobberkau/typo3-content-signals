@@ -78,6 +78,10 @@ Ergebnis auf dieser Seite:
 
 ```
 dkd_content_signals/
+├── Build/Test/                    ← PHPUnit-Konfiguration (Unit/Functional)
+├── Classes/
+│   └── DataHandling/
+│       └── AllowedItemsFilter.php ← Lässt beim Speichern nur Default/Yes/No zu
 ├── Configuration/
 │   ├── TCA/Overrides/
 │   │   ├── pages.php              ← TCA-Felder auf pages (3 Dropdowns)
@@ -91,6 +95,9 @@ dkd_content_signals/
 │   │   └── locallang.xlf          ← Labels für Backend-Felder
 │   └── Public/Icons/
 │       └── Extension.svg
+├── Tests/
+│   ├── Functional/                ← DataHandler- und Frontend-Rendering-Tests
+│   └── Unit/                      ← Tests für AllowedItemsFilter
 ├── composer.json
 ├── ext_emconf.php
 ├── ext_tables.sql                 ← 3 Felder auf pages-Tabelle
@@ -100,13 +107,15 @@ dkd_content_signals/
 
 ## Funktionsweise
 
-Die Extension nutzt reines TypoScript (`page.headerData`) um den Meta-Tag zu rendern:
+Der Meta-Tag wird mit reinem TypoScript (`page.headerData`) gerendert:
 
 1. Pro Signal wird das zugehörige Seiten-Feld (`tx_dkdcontentsignals_*`) gelesen
 2. Ist das Feld leer ("Default"), wird der Wert aus den TypoScript Constants verwendet
-3. Alle drei Signale werden zu einem `<meta>` Tag zusammengebaut
+3. Der Wert wird HTML-codiert (`htmlSpecialChars`) und alle drei Signale werden zu einem `<meta>` Tag zusammengebaut
 
-Es wird kein PHP-Code zur Laufzeit benötigt.
+Im Frontend läuft dafür kein PHP-Code der Extension.
+
+Beim Speichern im Backend prüft ein TCA-`filter` (`AllowedItemsFilter`) die drei Felder: Der DataHandler übernimmt nur die konfigurierten Werte (Default, Yes, No). Alles andere – etwa über manipulierte Requests oder Importe – wird als "Default" gespeichert. TYPO3 selbst prüft statische Select-Werte nicht gegen die Item-Liste.
 
 ## Zusammenspiel mit Markdown for Agents
 
@@ -118,6 +127,21 @@ Diese Extension und der [Markdown for Agents Sidecar](https://github.com/dkd-dob
 | **Markdown** | `Content-Signal` HTTP-Header (Sidecar) | AI-Agents mit `Accept: text/markdown` |
 
 Beide verwenden das gleiche Signal-Format von [contentsignals.org](https://contentsignals.org/).
+
+## Entwicklung & Tests
+
+```bash
+composer install
+composer tests:unit
+composer tests:functional
+```
+
+Die Functional-Tests nutzen standardmäßig SQLite – es ist keine Datenbank nötig. Für ein anderes DBMS die Umgebungsvariablen `typo3DatabaseDriver`, `typo3DatabaseHost`, `typo3DatabaseName`, `typo3DatabaseUsername` und `typo3DatabasePassword` setzen.
+
+Getestet wird:
+
+- **DataHandler:** Ungültige Werte werden beim Speichern verworfen
+- **Frontend-Rendering:** Defaults, siteweites Opt-out per Constants, Überschreiben pro Seite und HTML-Codierung bereits gespeicherter Werte
 
 ## Anforderungen
 

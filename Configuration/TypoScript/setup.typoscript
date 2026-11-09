@@ -12,7 +12,8 @@ page.headerData.1700 {
     20 = TEXT
     20 {
         field = tx_dkdcontentsignals_ai_train
-        ifEmpty.value = {$plugin.tx_dkdcontentsignals.settings.aiTrain}
+        ifEmpty = {$plugin.tx_dkdcontentsignals.settings.aiTrain}
+        htmlSpecialChars = 1
         noTrimWrap = |ai-train=||
     }
 
@@ -20,7 +21,8 @@ page.headerData.1700 {
     30 = TEXT
     30 {
         field = tx_dkdcontentsignals_search
-        ifEmpty.value = {$plugin.tx_dkdcontentsignals.settings.search}
+        ifEmpty = {$plugin.tx_dkdcontentsignals.settings.search}
+        htmlSpecialChars = 1
         noTrimWrap = |, search=||
     }
 
@@ -28,7 +30,8 @@ page.headerData.1700 {
     40 = TEXT
     40 {
         field = tx_dkdcontentsignals_ai_input
-        ifEmpty.value = {$plugin.tx_dkdcontentsignals.settings.aiInput}
+        ifEmpty = {$plugin.tx_dkdcontentsignals.settings.aiInput}
+        htmlSpecialChars = 1
         noTrimWrap = |, ai-input=||
     }
 

@@ -2,54 +2,36 @@
 
 declare(strict_types=1);
 
+use Dkd\DkdContentSignals\DataHandling\AllowedItemsFilter;
 use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
 
 defined('TYPO3') or die();
 
-$signalFields = [
-    'tx_dkdcontentsignals_ai_train' => [
-        'exclude' => true,
-        'label' => 'LLL:EXT:dkd_content_signals/Resources/Private/Language/locallang.xlf:pages.tx_dkdcontentsignals_ai_train',
-        'config' => [
-            'type' => 'select',
-            'renderType' => 'selectSingle',
-            'items' => [
-                ['label' => 'LLL:EXT:dkd_content_signals/Resources/Private/Language/locallang.xlf:signal.default', 'value' => ''],
-                ['label' => 'LLL:EXT:dkd_content_signals/Resources/Private/Language/locallang.xlf:signal.yes', 'value' => 'yes'],
-                ['label' => 'LLL:EXT:dkd_content_signals/Resources/Private/Language/locallang.xlf:signal.no', 'value' => 'no'],
-            ],
-            'default' => '',
-        ],
+$languageFile = 'LLL:EXT:dkd_content_signals/Resources/Private/Language/locallang.xlf:';
+
+$signalSelectConfig = [
+    'type' => 'select',
+    'renderType' => 'selectSingle',
+    'items' => [
+        ['label' => $languageFile . 'signal.default', 'value' => ''],
+        ['label' => $languageFile . 'signal.yes', 'value' => 'yes'],
+        ['label' => $languageFile . 'signal.no', 'value' => 'no'],
     ],
-    'tx_dkdcontentsignals_search' => [
-        'exclude' => true,
-        'label' => 'LLL:EXT:dkd_content_signals/Resources/Private/Language/locallang.xlf:pages.tx_dkdcontentsignals_search',
-        'config' => [
-            'type' => 'select',
-            'renderType' => 'selectSingle',
-            'items' => [
-                ['label' => 'LLL:EXT:dkd_content_signals/Resources/Private/Language/locallang.xlf:signal.default', 'value' => ''],
-                ['label' => 'LLL:EXT:dkd_content_signals/Resources/Private/Language/locallang.xlf:signal.yes', 'value' => 'yes'],
-                ['label' => 'LLL:EXT:dkd_content_signals/Resources/Private/Language/locallang.xlf:signal.no', 'value' => 'no'],
-            ],
-            'default' => '',
-        ],
-    ],
-    'tx_dkdcontentsignals_ai_input' => [
-        'exclude' => true,
-        'label' => 'LLL:EXT:dkd_content_signals/Resources/Private/Language/locallang.xlf:pages.tx_dkdcontentsignals_ai_input',
-        'config' => [
-            'type' => 'select',
-            'renderType' => 'selectSingle',
-            'items' => [
-                ['label' => 'LLL:EXT:dkd_content_signals/Resources/Private/Language/locallang.xlf:signal.default', 'value' => ''],
-                ['label' => 'LLL:EXT:dkd_content_signals/Resources/Private/Language/locallang.xlf:signal.yes', 'value' => 'yes'],
-                ['label' => 'LLL:EXT:dkd_content_signals/Resources/Private/Language/locallang.xlf:signal.no', 'value' => 'no'],
-            ],
-            'default' => '',
-        ],
+    'default' => '',
+    // Enforce the item list server-side; DataHandler does not do this for static selects.
+    'filter' => [
+        ['userFunc' => AllowedItemsFilter::class . '->filterValues'],
     ],
 ];
+
+$signalFields = [];
+foreach (['ai_train', 'search', 'ai_input'] as $signal) {
+    $signalFields['tx_dkdcontentsignals_' . $signal] = [
+        'exclude' => true,
+        'label' => $languageFile . 'pages.tx_dkdcontentsignals_' . $signal,
+        'config' => $signalSelectConfig,
+    ];
+}
 
 ExtensionManagementUtility::addTCAcolumns('pages', $signalFields);
 
