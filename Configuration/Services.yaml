@@ -6,3 +6,5 @@ services:
 
   Dkd\DkdContentSignals\:
     resource: '../Classes/*'
+    # Registered in Services.php, only when EXT:ai_bots_love_markdown is installed.
+    exclude: '../Classes/Integration/*'
