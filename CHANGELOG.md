@@ -14,6 +14,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Support for TYPO3 14.3.
 - Optional integration with [b13/ai-bots-love-markdown](https://github.com/b13/ai-bots-love-markdown): the content signal is added to the YAML front matter of the Markdown version, and Markdown responses get a `Content-Signal` HTTP header.
 - `extra.typo3/cms.version` and `providesPackages` in `composer.json`, as required by TYPO3 14.
+- Documentation for docs.typo3.org in `Documentation/`.
 
 ### Changed
 

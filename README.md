@@ -4,6 +4,8 @@ Renders a `<meta name="content-signal">` tag into the HTML `<head>` of every pag
 
 This makes your AI usage preferences visible in the page itself – for crawlers, search engines and AI agents. Together with [b13/ai-bots-love-markdown](https://github.com/b13/ai-bots-love-markdown), the signal also reaches bots that only read the Markdown version of a page.
 
+Full documentation: [docs.typo3.org/p/dkd/content-signals](https://docs.typo3.org/p/dkd/content-signals/main/en-us/) (source in [`Documentation/`](Documentation/)).
+
 ## Output
 
 ```html
@@ -161,6 +163,7 @@ dkd_content_signals/
 ├── Tests/
 │   ├── Functional/                    ← DataHandler, frontend and Markdown tests
 │   └── Unit/                          ← Filter, extractor, listener and middleware tests
+├── Documentation/                     ← Documentation for docs.typo3.org
 ├── CHANGELOG.md
 ├── composer.json
 ├── ext_emconf.php
