@@ -1,8 +1,8 @@
 # Content Signals – TYPO3 Extension
 
-Rendert `<meta name="content-signal">` Tags im HTML `<head>` gemäß der [contentsignals.org](https://contentsignals.org/) Spezifikation.
+Renders a `<meta name="content-signal">` tag into the HTML `<head>` of every page, following the [contentsignals.org](https://contentsignals.org/) specification.
 
-Damit sind AI-Nutzungsrechte direkt im HTML sichtbar – für Crawler, AI-Agents und den [Markdown for Agents](https://blog.cloudflare.com/markdown-for-agents/) Sidecar.
+This makes your AI usage preferences visible in the page itself – for crawlers, search engines and AI agents. Together with [b13/ai-bots-love-markdown](https://github.com/b13/ai-bots-love-markdown), the signal also reaches bots that only read the Markdown version of a page.
 
 ## Output
 
@@ -10,13 +10,20 @@ Damit sind AI-Nutzungsrechte direkt im HTML sichtbar – für Crawler, AI-Agents
 <meta name="content-signal" content="ai-train=yes, search=yes, ai-input=yes">
 ```
 
-## Signale
+## Signals
 
-| Signal | Bedeutung |
-|--------|-----------|
-| `ai-train` | Darf der Inhalt zum Training von AI-Modellen verwendet werden? |
-| `search` | Darf der Inhalt in Suchmaschinen indexiert werden? |
-| `ai-input` | Darf der Inhalt als Input für AI-Agents verwendet werden? |
+| Signal | Meaning |
+|--------|---------|
+| `ai-train` | May the content be used to train AI models? |
+| `search` | May the content be indexed by search engines? |
+| `ai-input` | May AI agents use the content as input, e.g. to answer a question? |
+
+## Requirements
+
+- TYPO3 13.4 or 14.3
+- PHP 8.2+
+
+For TYPO3 12.4, use version 1.0.x.
 
 ## Installation
 
@@ -24,7 +31,7 @@ Damit sind AI-Nutzungsrechte direkt im HTML sichtbar – für Crawler, AI-Agents
 composer require dkd/content-signals
 ```
 
-Danach:
+Then:
 
 ```bash
 vendor/bin/typo3 extension:setup dkd_content_signals
@@ -32,13 +39,13 @@ vendor/bin/typo3 database:updateschema
 vendor/bin/typo3 cache:flush
 ```
 
-## Konfiguration
+## Configuration
 
-### 1. Statisches TypoScript einbinden
+### 1. Include the static TypoScript
 
-Im TYPO3 Backend unter **Template > Info/Modify > Includes** das statische Template **"Content Signals"** hinzufügen.
+In the TypoScript module, edit the template record of your root page and add the static template **"Content Signals"** under **Includes**.
 
-### 2. Globale Defaults (TypoScript Constants)
+### 2. Site-wide defaults (TypoScript constants)
 
 ```typoscript
 plugin.tx_dkdcontentsignals.settings.aiTrain = yes
@@ -46,89 +53,123 @@ plugin.tx_dkdcontentsignals.settings.search = yes
 plugin.tx_dkdcontentsignals.settings.aiInput = yes
 ```
 
-Diese Werte gelten für alle Seiten, sofern nicht pro Seite überschrieben.
+These values apply to every page that does not override them.
 
-### 3. Pro-Seite überschreiben
+### 3. Override per page
 
-Im Seiteneigenschaften-Dialog erscheint die Palette **"Content Signals (contentsignals.org)"** mit drei Dropdowns:
+The page properties contain the palette **"Content Signals (contentsignals.org)"** with three select fields:
 
-| Feld | Optionen | Beschreibung |
-|------|----------|-------------|
-| **AI Training** | Default / Yes / No | Erlaubt AI-Training mit dem Seiteninhalt |
-| **Search Indexing** | Default / Yes / No | Erlaubt Suchmaschinen-Indexierung |
-| **AI Input** | Default / Yes / No | Erlaubt AI-Agents den Inhalt als Input zu nutzen |
+| Field | Options | Description |
+|-------|---------|-------------|
+| **AI Training** | Default / Yes / No | Allows AI training on the page content |
+| **Search Indexing** | Default / Yes / No | Allows search engine indexing |
+| **AI Input** | Default / Yes / No | Allows AI agents to use the content as input |
 
-"Default" übernimmt den Wert aus den TypoScript Constants.
+"Default" uses the value from the TypoScript constants.
 
-### Beispiel: Seite vom AI-Training ausschließen
+The three fields are exclude fields. Grant them to the backend user groups that should decide about AI usage.
 
-Globale Defaults bleiben auf `yes`, aber auf einer bestimmten Seite wird AI-Training deaktiviert:
+### Example: exclude one page from AI training
 
-1. Seiteneigenschaften der Seite öffnen
-2. **AI Training** auf **No** setzen
-3. Speichern
+The site-wide defaults stay at `yes`, but one page opts out of AI training:
 
-Ergebnis auf dieser Seite:
+1. Open the page properties.
+2. Set **AI Training** to **No**.
+3. Save.
+
+Result on this page:
 
 ```html
 <meta name="content-signal" content="ai-train=no, search=yes, ai-input=yes">
 ```
 
-## Projektstruktur
+## Markdown for AI bots (b13/ai-bots-love-markdown)
+
+[b13/ai-bots-love-markdown](https://github.com/b13/ai-bots-love-markdown) serves every page as Markdown when a bot sends `Accept: text/markdown` or requests the `/ai-bots-love.md` suffix. The Markdown has no HTML `<head>`, so the meta tag of this extension is not part of it.
+
+When both extensions are installed, this extension passes the signal on to the Markdown version:
+
+| Channel | Mechanism | Audience |
+|---------|-----------|----------|
+| **HTML** | `<meta name="content-signal">` tag | Crawlers and bots that read HTML |
+| **Markdown front matter** | `content-signal:` entry in the YAML front matter | AI agents that read the Markdown |
+| **HTTP header** | `Content-Signal` header on the Markdown response | AI agents and proxies that check headers |
+
+Example Markdown response:
+
+```http
+HTTP/1.1 200 OK
+Content-Type: text/markdown; charset=utf-8
+Content-Signal: ai-train=no, search=yes, ai-input=yes
+```
+
+```markdown
+---
+title: My page
+url: "https://example.com/my-page/"
+content-signal: ai-train=no, search=yes, ai-input=yes
+---
+
+# My page
+…
+```
+
+No configuration is needed. Install b13/ai-bots-love-markdown, add its site set to your site configuration and make sure its TypoScript is active. If your site still uses a TypoScript template record, the site set TypoScript may not be loaded automatically. All three channels use the same signal format.
+
+The integration is optional: without b13/ai-bots-love-markdown, the extension only renders the meta tag.
+
+## How it works
+
+The meta tag is rendered with plain TypoScript (`page.headerData`):
+
+1. For each signal, the matching page field (`tx_dkdcontentsignals_*`) is read.
+2. If the field is empty ("Default"), the value from the TypoScript constants is used.
+3. The value is HTML-encoded (`htmlSpecialChars`), and the three signals are combined into one `<meta>` tag.
+
+When the backend saves a page, a TCA `filter` (`AllowedItemsFilter`) checks the three fields. The DataHandler only stores the configured values (Default, Yes, No). Anything else, for example from manipulated requests or imports, is stored as "Default". TYPO3 itself does not check static select values against the item list.
+
+For the Markdown integration, `ContentSignalExtractor` reads the signal back from the rendered meta tag. It only passes on known signals with the values `yes` or `no`. An event listener adds the signal to the front matter, and a middleware adds the HTTP header. Both are registered only when b13/ai-bots-love-markdown is installed.
+
+## Project structure
 
 ```
 dkd_content_signals/
-├── Build/Test/                    ← PHPUnit-Konfiguration (Unit/Functional)
+├── Build/Test/                        ← PHPUnit configuration (unit/functional)
 ├── Classes/
-│   └── DataHandling/
-│       └── AllowedItemsFilter.php ← Lässt beim Speichern nur Default/Yes/No zu
+│   ├── ContentSignal/
+│   │   └── ContentSignalExtractor.php ← Reads and validates the rendered signal
+│   ├── DataHandling/
+│   │   └── AllowedItemsFilter.php     ← Accepts only Default/Yes/No on save
+│   └── Integration/AiBotsLoveMarkdown/
+│       ├── AddContentSignalToFrontMatter.php ← Front matter entry
+│       └── ContentSignalHeaderMiddleware.php ← Content-Signal HTTP header
 ├── Configuration/
 │   ├── TCA/Overrides/
-│   │   ├── pages.php              ← TCA-Felder auf pages (3 Dropdowns)
-│   │   └── sys_template.php       ← Statisches TypoScript registrieren
+│   │   ├── pages.php                  ← Page fields (3 select fields)
+│   │   └── sys_template.php           ← Registers the static TypoScript
 │   ├── TypoScript/
-│   │   ├── constants.typoscript   ← Globale Defaults (yes/yes/yes)
-│   │   └── setup.typoscript       ← Meta-Tag Rendering via page.headerData
+│   │   ├── constants.typoscript       ← Site-wide defaults (yes/yes/yes)
+│   │   └── setup.typoscript           ← Meta tag rendering via page.headerData
+│   ├── RequestMiddlewares.php         ← Header middleware (only with b13)
+│   ├── Services.php                   ← Front matter listener (only with b13)
 │   └── Services.yaml
 ├── Resources/
 │   ├── Private/Language/
-│   │   └── locallang.xlf          ← Labels für Backend-Felder
+│   │   └── locallang.xlf              ← Backend labels
 │   └── Public/Icons/
 │       └── Extension.svg
 ├── Tests/
-│   ├── Functional/                ← DataHandler- und Frontend-Rendering-Tests
-│   └── Unit/                      ← Tests für AllowedItemsFilter
+│   ├── Functional/                    ← DataHandler, frontend and Markdown tests
+│   └── Unit/                          ← Filter, extractor, listener and middleware tests
+├── CHANGELOG.md
 ├── composer.json
 ├── ext_emconf.php
-├── ext_tables.sql                 ← 3 Felder auf pages-Tabelle
+├── ext_tables.sql                     ← 3 fields on the pages table
 ├── LICENSE
 └── README.md
 ```
 
-## Funktionsweise
-
-Der Meta-Tag wird mit reinem TypoScript (`page.headerData`) gerendert:
-
-1. Pro Signal wird das zugehörige Seiten-Feld (`tx_dkdcontentsignals_*`) gelesen
-2. Ist das Feld leer ("Default"), wird der Wert aus den TypoScript Constants verwendet
-3. Der Wert wird HTML-codiert (`htmlSpecialChars`) und alle drei Signale werden zu einem `<meta>` Tag zusammengebaut
-
-Im Frontend läuft dafür kein PHP-Code der Extension.
-
-Beim Speichern im Backend prüft ein TCA-`filter` (`AllowedItemsFilter`) die drei Felder: Der DataHandler übernimmt nur die konfigurierten Werte (Default, Yes, No). Alles andere – etwa über manipulierte Requests oder Importe – wird als "Default" gespeichert. TYPO3 selbst prüft statische Select-Werte nicht gegen die Item-Liste.
-
-## Zusammenspiel mit Markdown for Agents
-
-Diese Extension und der [Markdown for Agents Sidecar](https://github.com/dkd-dobberkau/md-for-varnish) ergänzen sich:
-
-| Kanal | Mechanismus | Zielgruppe |
-|-------|------------|-----------|
-| **HTML** | `<meta name="content-signal">` Tag (diese Extension) | Crawler, Bots, die HTML lesen |
-| **Markdown** | `Content-Signal` HTTP-Header (Sidecar) | AI-Agents mit `Accept: text/markdown` |
-
-Beide verwenden das gleiche Signal-Format von [contentsignals.org](https://contentsignals.org/).
-
-## Entwicklung & Tests
+## Development and tests
 
 ```bash
 composer install
@@ -136,18 +177,18 @@ composer tests:unit
 composer tests:functional
 ```
 
-Die Functional-Tests nutzen standardmäßig SQLite – es ist keine Datenbank nötig. Für ein anderes DBMS die Umgebungsvariablen `typo3DatabaseDriver`, `typo3DatabaseHost`, `typo3DatabaseName`, `typo3DatabaseUsername` und `typo3DatabasePassword` setzen.
+The functional tests use SQLite by default, so no database server is needed. To use another DBMS, set the environment variables `typo3DatabaseDriver`, `typo3DatabaseHost`, `typo3DatabaseName`, `typo3DatabaseUsername` and `typo3DatabasePassword`.
 
-Getestet wird:
+The tests cover:
 
-- **DataHandler:** Ungültige Werte werden beim Speichern verworfen
-- **Frontend-Rendering:** Defaults, siteweites Opt-out per Constants, Überschreiben pro Seite und HTML-Codierung bereits gespeicherter Werte
+- **DataHandler:** invalid values are discarded on save.
+- **Frontend rendering:** defaults, site-wide opt-out via constants, per-page overrides and HTML encoding of values that were stored before the fix.
+- **Markdown integration:** front matter entry, `Content-Signal` header only on Markdown responses, and no output for invalid stored values.
 
-## Anforderungen
+## Security
 
-- TYPO3 12.4, 13.4 oder 14.3
-- PHP 8.1+
+Please report security issues privately by email to info@dkd.de, not in public issues. Published advisories are listed under [Security](https://github.com/dkd-dobberkau/typo3-content-signals/security/advisories).
 
-## Lizenz
+## License
 
 [GPL-2.0-or-later](LICENSE)
