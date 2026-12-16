@@ -1,7 +1,7 @@
 {
     "name": "dkd/content-signals",
     "type": "typo3-cms-extension",
-    "description": "Adds Content-Signal meta tags to pages per contentsignals.org spec, configurable globally via TypoScript and per page via TCA fields.",
+    "description": "Adds Content-Signal meta tags (contentsignals.org) to TYPO3 pages, configurable globally via TypoScript and per page via page properties. Optionally passes the signal on to the Markdown version served by b13/ai-bots-love-markdown.",
     "license": "GPL-2.0-or-later",
     "authors": [
         {
@@ -10,14 +10,18 @@
         }
     ],
     "require": {
-        "php": "^8.1",
-        "typo3/cms-core": "^12.4 || ^13.0"
+        "php": "^8.2",
+        "typo3/cms-core": "^13.4 || ^14.3"
     },
     "require-dev": {
-        "phpunit/phpunit": "^10.5 || ^11.4",
-        "typo3/cms-backend": "^12.4 || ^13.0",
-        "typo3/cms-frontend": "^12.4 || ^13.0",
-        "typo3/testing-framework": "^8.2 || ^9.0"
+        "b13/ai-bots-love-markdown": "^0.6",
+        "phpunit/phpunit": "^11.4 || ^12.1",
+        "typo3/cms-backend": "^13.4 || ^14.3",
+        "typo3/cms-frontend": "^13.4 || ^14.3",
+        "typo3/testing-framework": "^9.0"
+    },
+    "suggest": {
+        "b13/ai-bots-love-markdown": "Serves pages as Markdown to AI bots; this extension then adds the content signal to the Markdown front matter and a Content-Signal HTTP header."
     },
     "autoload": {
         "psr-4": {
@@ -38,7 +42,11 @@
     },
     "extra": {
         "typo3/cms": {
-            "extension-key": "dkd_content_signals"
+            "extension-key": "dkd_content_signals",
+            "version": "2.0.0",
+            "Package": {
+                "providesPackages": {}
+            }
         }
     },
     "scripts": {
